@@ -1,5 +1,5 @@
 * {box-sizing:border-box}
-body {margin:0; min-height:100vh; padding:0 8vw; font:18px/1.5 Arial,sans-serif; color:#112c37; background:radial-gradient(circle at 83% 35%, #ff9567 0 9vw,transparent 9.1vw),linear-gradient(150deg,transparent 65%,#83b2b6 65% 75%,#246279 75% 85%,#11394c 85%),#eff3ed}
+body {isolation:isolate; margin:0; min-height:100vh; padding:0 8vw; font:18px/1.5 Arial,sans-serif; color:#112c37; background:radial-gradient(circle at 83% 35%, #ff9567 0 9vw,transparent 9.1vw),linear-gradient(150deg,transparent 65%,#fff 65% 66%,#83b2b6 66% 75%,#edfaff 75% 75.8%,#246279 75.8% 85%,#d8f1f7 85% 85.6%,#11394c 85.6%),#eff3ed}
 header {display:flex; justify-content:space-between; padding:28px 0; border-bottom:1px solid #aec1bf; font-weight:bold}
 span,p {font:13px/2 monospace}
 main {padding:8vh 0}
@@ -8,3 +8,29 @@ nav {display:flex; gap:12px; flex-wrap:wrap; margin:32px 0 16px}
 button {background:#fff; color:inherit; font:bold 16px Arial; border:none; border-radius:32px; padding:18px 26px; cursor:pointer}
 #cta {background-color:#16A34A; color:white}
 @media(max-width:650px){body{background-size:150% 120%}span{font-size:11px}}
+
+.aurora {
+  position:fixed;
+  inset:-12px -20px 48% 32%;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.65;
+  background:
+    radial-gradient(ellipse 80% 75% at 85% -5%, transparent 57%, #67eac2aa 66%, transparent 78%),
+    radial-gradient(ellipse 85% 90% at 105% -12%, transparent 62%, #83b7ed99 71%, transparent 83%);
+  mask-image:linear-gradient(to right, transparent, black 42%);
+}
+nav button {display:block}
+@keyframes shimmer {
+  from {opacity:.42}
+  to {opacity:.9}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .aurora {animation:shimmer 6s ease-in-out infinite alternate}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .aurora, nav button:not(:focus-visible) {
+    transform:translate(var(--x, 0px), var(--y, 0px));
+    transition:transform 160ms ease-out;
+  }
+}
