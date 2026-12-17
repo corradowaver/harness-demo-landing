@@ -1,0 +1,72 @@
+name: Publish Pages
+on: push
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      head: ${{ steps.head.outputs.sha }}
+    steps:
+      # GitHub expression comparisons ignore case, while Git refs do not.
+      - name: Verify exact default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run test:e2e
+        env:
+          TEST_PAGES: '1'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: head
+        name: Read current default branch before joining the Pages queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq '.sha')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    # Filter known stale builds, but preserve pending jobs if HEAD changes before admission.
+    if: needs.build.outputs.head == github.sha
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: head
+        name: Read current default branch after entering the Pages queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq '.sha')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - id: deployment
+        if: steps.head.outputs.sha == github.sha
+        uses: actions/deploy-pages@v4
