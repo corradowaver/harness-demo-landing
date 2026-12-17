@@ -3,7 +3,7 @@ test('landing actions and colors',async ({page})=>{
   await page.goto('/');
   const button = page.getByRole('button',{name:'Оставить заявку'});
   await expect(button).toBeVisible();
-  await expect(button).toHaveCSS('background-color','rgb(37, 99, 235)');
+  await expect(button).toHaveCSS('background-color','rgb(22, 163, 74)');
   await button.click();
   await expect(page.locator('output')).toHaveText('Заявка принята');
   const details = page.locator('#details');
